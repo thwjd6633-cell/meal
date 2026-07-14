@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘 뭐 먹지? - 학교 급식 조회</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700&display=swap');
+        body { font-family: 'Pretendard', sans-serif; }
+    </style>
+</head>
+<body class="bg-blue-50 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-xl p-6 border border-blue-100">
+        <h1 class="text-2xl font-bold text-blue-600 mb-2">🏫 우리 학교 급식</h1>
+        <p class="text-gray-500 text-sm mb-6">오늘의 맛있는 급식을 확인해보세요!</p>
+
+        <!-- Search Section -->
+        <div class="space-y-4">
+            <div>
+                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">학교 이름</label>
+                <input type="text" id="schoolName" placeholder="예: 행복고등학교" class="w-full p-3 rounded-xl border border-blue-100 bg-blue-50/50 focus:ring-2 focus:ring-blue-400 outline-none transition">
+            </div>
+            
+            <div>
+                <label class="block text-xs font-semibold text-gray-400 uppercase mb-1">날짜 선택</label>
+                <input type="date" id="mealDate" class="w-full p-3 rounded-xl border border-blue-100 bg-blue-50/50 focus:ring-2 focus:ring-blue-400 outline-none transition">
+            </div>
+
+            <button onclick="searchMeal()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-xl transition duration-300">
+                급식 확인하기
+            </button>
+        </div>
+
+        <!-- Result Section -->
+        <div id="resultArea" class="mt-8 hidden">
+            <h2 id="resultDate" class="text-lg font-bold text-blue-900 mb-4"></h2>
+            <div id="menuList" class="space-y-3">
+                <!-- Menu items injected here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 임시 급식 데이터 (5일치)
+        const mockData = {
+            "2026-07-14": { menu: ["현미밥", "쇠고기미역국", "제육볶음", "배추김치"], allergy: [2, 5, 10] },
+            "2026-07-15": { menu: ["잡곡밥", "닭개장", "돈가스", "샐러드"], allergy: [1, 2, 6] },
+            "2026-07-16": { menu: ["카레라이스", "감자고로케", "단무지", "사과주스"], allergy: [3, 5] },
+            "2026-07-17": { menu: ["쌀밥", "된장찌개", "고등어구이", "콩나물무침"], allergy: [7, 8] },
+            "2026-07-18": { menu: ["비빔밥", "계란국", "미니핫도그", "요구르트"], allergy: [1, 2, 3, 9] }
+        };
+
+        // 알레르기 정보 매핑
+        const allergyInfo = {
+            1: "난류", 2: "우유", 3: "메밀", 5: "땅콩", 6: "대두", 
+            7: "밀", 8: "고등어", 9: "게", 10: "돼지고기"
+        };
+
+        function searchMeal() {
+            const date = document.getElementById('mealDate').value;
+            const resultArea = document.getElementById('resultArea');
+            const menuList = document.getElementById('menuList');
+            const resultDate = document.getElementById('resultDate');
+
+            if (!date) {
+                alert("날짜를 선택해주세요!");
+                return;
+            }
+
+            resultArea.classList.remove('hidden');
+            resultDate.textContent = `${date} 급식 메뉴`;
+            menuList.innerHTML = '';
+
+            const data = mockData[date];
+
+            if (data) {
+                data.menu.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = "flex justify-between items-center bg-blue-50 p-3 rounded-lg";
+                    div.innerHTML = `<span class="font-medium text-blue-800">${item}</span>`;
+                    menuList.appendChild(div);
+                });
+
+                // 알레르기 표시
+                const allergyDiv = document.createElement('div');
+                allergyDiv.className = "mt-4 p-3 bg-red-50 rounded-lg text-xs text-red-600";
+                allergyDiv.innerHTML = `<strong>⚠️ 알레르기 주의:</strong> ${data.allergy.map(id => allergyInfo[id]).join(', ')}`;
+                menuList.appendChild(allergyDiv);
+            } else {
+                menuList.innerHTML = `<p class="text-gray-400 text-center py-4">등록된 식단 정보가 없습니다.</p>`;
+            }
+        }
+
+        // 오늘 날짜 기본 설정
+        window.onload = () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('mealDate').value = today;
+        };
+    </script>
+</body>
+</html>
